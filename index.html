@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Simulação de Sistema Eleitoral 2026 PSB</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card-bg: #151a2c;
+      --accent: #facc15;
+      --accent-soft: rgba(250, 204, 21, 0.12);
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --border-soft: #1f2937;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #111827 0, #020617 55%, #000 100%);
+      color: var(--text-main);
+      padding: 32px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .page {
+      max-width: 1100px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 2.1rem;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.03em;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      margin-bottom: 1.8rem;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, var(--accent-soft), #020617 60%);
+      border-radius: 18px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.9);
+      padding: 20px 22px 24px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--text-muted);
+    }
+
+    .table-wrapper {
+      margin-top: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.8);
+    }
+    
+    th {
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      cursor: pointer;
+      user-select: none;
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      word-break: normal;
+      hyphens: none;
+    }
+
+    td {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .UF {
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      font-size: 0.88rem;
+    }
+
+    .sinal {
+      font-size: 1rem;
+    }
+
+    .prioridade-sim {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .prioridade-nao {
+      color: var(--text-muted);
+    }
+
+    .link-cell {
+      min-width: 450px;
+      max-width: 100%;
+      white-space: normal;
+      word-break: break-all;
+    }
+
+    .link-cell a {
+      color: #60a5fa;
+      text-decoration: none;
+      font-size: 0.82rem;
+    }
+
+    .link-cell a:hover {
+      text-decoration: underline;
+    }
+
+    .legend {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(55, 65, 81, 0.8);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+    }
+
+    .dot-green { background: var(--green); }
+    .dot-yellow { background: var(--yellow); }
+    .dot-red { background: var(--red); }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 16px;
+      }
+
+      .card {
+        padding: 16px;
+      }
+
+      .table-wrapper {
+        overflow-x: auto;
+      }
+
+      table {
+        min-width: 900px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>Simulação de Sistema Eleitoral 2026 PSB</h1>
+    <p class="subtitle">
+      Expectativa de cadeiras, desempenho real e custo financeiro estimado do quociente eleitoral em cada unidade da federação.
+    </p>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span>Mapa de Prioridades por Estado</span>
+        </div>
+        <span class="badge">PSB · 2026 · Câmara dos Deputados</span>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="tabela-estados">
+          <thead>
+            <tr>
+              <th onclick="sortTable(0)">UF</th>
+              <th onclick="sortTable(1)">Expectativa de Cadeiras</th>
+              <th onclick="sortTable(2)">Cadeiras Efetivas</th>
+              <th onclick="sortTable(3)">Votos</th>
+              <th onclick="sortTable(4)">Votos Necessários</th>
+              <th onclick="sortTable(5)">Valor QE (R$)</th>
+              <th onclick="sortTable(6)">Sinal</th>
+              <th onclick="sortTable(7)">Prioridade do partido</th>
+              <th onclick="sortTable(8)">Link</th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <tr>
+              <td class="UF">PE</td>
+              <td data-sort="4.2">4,2</td>
+              <td>4</td>
+              <td>727527</td>
+              <td>54394</td>
+              <td data-sort="2119144.04">R$ 2.119.144</td>
+              <td class="sinal">🟢</td>
+              <td class="prioridade-sim">Sim</td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Pernambuco-PSB/" target="_blank">https://quadrifydata.github.io/Pernambuco-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">SP</td>
+              <td data-sort="3.21">3,21</td>
+              <td>2</td>
+              <td>733141</td>
+              <td>157471</td>
+              <td data-sort="3559342.02">R$ 3.559.342</td>
+              <td class="sinal">🟢</td>
+              <td class="prioridade-sim">Sim</td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Sao-Paulo-PSB/" target="_blank">https://quadrifydata.github.io/Sao-Paulo-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">ES</td>
+              <td data-sort="2.07">2,07</td>
+              <td>1</td>
+              <td>194538</td>
+              <td>56888</td>
+              <td data-sort="2222002.38">R$ 2.222.002</td>
+              <td class="sinal">🟢</td>
+              <td class="prioridade-nao"></td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Espirito-Santo-PSB/" target="_blank">https://quadrifydata.github.io/Espirito-Santo-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">RS</td>
+              <td data-sort="1.78">1,78</td>
+              <td>1</td>
+              <td>193200</td>
+              <td>127464</td>
+              <td data-sort="2114741.46">R$ 2.114.741</td>
+              <td class="sinal">🟢</td>
+              <td class="prioridade-sim">Sim</td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Rio-Grande-do-Sul-PSB/" target="_blank">https://quadrifydata.github.io/Rio-Grande-do-Sul-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">DF</td>
+              <td data-sort="1.48">1,48</td>
+              <td>0</td>
+              <td>137122</td>
+              <td>1298</td>
+              <td data-sort="2149066.66">R$ 2.149.067</td>
+              <td class="sinal">🟢</td>
+              <td class="prioridade-nao"></td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Distrito-Federal-PSB/" target="_blank">https://quadrifydata.github.io/Distrito-Federal-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">CE</td>
+              <td data-sort="1.47">1,47</td>
+              <td>0</td>
+              <td>169478</td>
+              <td>19575</td>
+              <td data-sort="2462929.04">R$ 2.462.929</td>
+              <td class="sinal">🟢</td>
+              <td class="prioridade-sim">Sim</td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Ceara-PSB/" target="_blank">https://quadrifydata.github.io/Ceara-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">MG</td>
+              <td data-sort="1.22">1,22</td>
+              <td>0</td>
+              <td>110298</td>
+              <td>73042</td>
+              <td data-sort="2248876.24">R$ 2.248.876</td>
+              <td class="sinal">🟢</td>
+              <td class="prioridade-sim">Sim</td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Minas-Gerais-PSB/" target="_blank">https://quadrifydata.github.io/Minas-Gerais-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">PR</td>
+              <td data-sort="1.13">1,13</td>
+              <td>1</td>
+              <td>183490</td>
+              <td>115633</td>
+              <td data-sort="2023161.4000000001">R$ 2.023.161</td>
+              <td class="sinal">🟢</td>
+              <td class="prioridade-sim">Sim</td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Parana-PSB/" target="_blank">https://quadrifydata.github.io/Parana-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">BA</td>
+              <td data-sort="1.11">1,11</td>
+              <td>1</td>
+              <td>194702</td>
+              <td>157499</td>
+              <td data-sort="2175300.92">R$ 2.175.301</td>
+              <td class="sinal">🟢</td>
+              <td class="prioridade-sim">Sim</td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Bahia-PSB/" target="_blank">https://quadrifydata.github.io/Bahia-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">MA</td>
+              <td data-sort="1.0">1</td>
+              <td>1</td>
+              <td>277012</td>
+              <td>36008</td>
+              <td data-sort="2195853.4">R$ 2.195.853</td>
+              <td class="sinal">🟢</td>
+              <td class="prioridade-sim">Sim</td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Maranhao-PSB/" target="_blank">https://quadrifydata.github.io/Maranhao-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">PA</td>
+              <td data-sort="1.0">1</td>
+              <td>1</td>
+              <td>190408</td>
+              <td>190409</td>
+              <td data-sort="2835250.86">R$ 2.835.251</td>
+              <td class="sinal">🟢</td>
+              <td class="prioridade-nao"></td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Para-PSB/" target="_blank">https://quadrifydata.github.io/Para-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">MT</td>
+              <td data-sort="0.89">0,89</td>
+              <td>1</td>
+              <td>150534</td>
+              <td>122126</td>
+              <td data-sort="2305587.44">R$ 2.305.587</td>
+              <td class="sinal">🟡</td>
+              <td class="prioridade-nao"></td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Mato-Grosso-PSB/" target="_blank">https://quadrifydata.github.io/Mato-Grosso-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">AL</td>
+              <td data-sort="0.76">0,76</td>
+              <td>0</td>
+              <td>117921</td>
+              <td>12436</td>
+              <td data-sort="1955235.8800000001">R$ 1.955.236</td>
+              <td class="sinal">🟡</td>
+              <td class="prioridade-nao"></td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Alagoas-PSB/" target="_blank">https://quadrifydata.github.io/Alagoas-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">RJ</td>
+              <td data-sort="0.74">0,74</td>
+              <td>1</td>
+              <td>214135</td>
+              <td>93186</td>
+              <td data-sort="1987386.44">R$ 1.987.386</td>
+              <td class="sinal">🟡</td>
+              <td class="prioridade-sim">Sim</td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Rio-de-Janeiro-PSB/" target="_blank">https://quadrifydata.github.io/Rio-de-Janeiro-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">PB</td>
+              <td data-sort="0.55">0,55</td>
+              <td>1</td>
+              <td>237099</td>
+              <td>46174</td>
+              <td data-sort="1962633.92">R$ 1.962.634</td>
+              <td class="sinal">🟡</td>
+              <td class="prioridade-sim">Sim</td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Paraiba-PSB/" target="_blank">https://quadrifydata.github.io/Paraiba-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">GO</td>
+              <td data-sort="0.4">0,4</td>
+              <td>0</td>
+              <td>78959</td>
+              <td>64735</td>
+              <td data-sort="2156859.12">R$ 2.156.859</td>
+              <td class="sinal">🟡</td>
+              <td class="prioridade-nao"></td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Goias-PSB/" target="_blank">https://quadrifydata.github.io/Goias-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">AP</td>
+              <td data-sort="0.1825">0,1825</td>
+              <td>0</td>
+              <td>15632</td>
+              <td>16813</td>
+              <td data-sort="563668.8200000001">R$ 563.669</td>
+              <td class="sinal">🔴</td>
+              <td class="prioridade-nao"></td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Amap--PSB/" target="_blank">https://quadrifydata.github.io/Amap--PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">RN</td>
+              <td data-sort="0.06">0,06</td>
+              <td>0</td>
+              <td>100539</td>
+              <td>57815</td>
+              <td data-sort="2484877.98">R$ 2.484.878</td>
+              <td class="sinal">🔴</td>
+              <td class="prioridade-nao"></td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Rio-Grande-do-Norte-PSB/" target="_blank">https://quadrifydata.github.io/Rio-Grande-do-Norte-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">RO</td>
+              <td data-sort="0.02">0,02</td>
+              <td>0</td>
+              <td>35727</td>
+              <td>35620</td>
+              <td data-sort="1158134.3800000001">R$ 1.158.134</td>
+              <td class="sinal">🔴</td>
+              <td class="prioridade-sim">Sim</td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Rondonia-PSB/" target="_blank">https://quadrifydata.github.io/Rondonia-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">SC</td>
+              <td data-sort="0.01">0,01</td>
+              <td>0</td>
+              <td>63485</td>
+              <td>121970</td>
+              <td data-sort="2644905.9">R$ 2.644.906</td>
+              <td class="sinal">🔴</td>
+              <td class="prioridade-nao"></td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Santa-Catarina-PSB/" target="_blank">https://quadrifydata.github.io/Santa-Catarina-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">AC</td>
+              <td data-sort="0.0025">0,0025</td>
+              <td>0</td>
+              <td>6321</td>
+              <td>29338</td>
+              <td data-sort="578635.46">R$ 578.635</td>
+              <td class="sinal">🔴</td>
+              <td class="prioridade-nao"></td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Acre-PSB/" target="_blank">https://quadrifydata.github.io/Acre-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">TO</td>
+              <td data-sort="0.002">0,002</td>
+              <td>0</td>
+              <td>14726</td>
+              <td>49939</td>
+              <td data-sort="1106156.22">R$ 1.106.156</td>
+              <td class="sinal">🔴</td>
+              <td class="prioridade-nao"></td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Tocantins-PSB/" target="_blank">https://quadrifydata.github.io/Tocantins-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">AM</td>
+              <td data-sort="0.0">0</td>
+              <td>0</td>
+              <td>3368</td>
+              <td>158305</td>
+              <td data-sort="2633648.94">R$ 2.633.649</td>
+              <td class="sinal">🔴</td>
+              <td class="prioridade-nao"></td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Amazonas-PSB/" target="_blank">https://quadrifydata.github.io/Amazonas-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">MS</td>
+              <td data-sort="0.0">0</td>
+              <td>0</td>
+              <td>8599</td>
+              <td>96382</td>
+              <td data-sort="1831931.66">R$ 1.831.932</td>
+              <td class="sinal">🔴</td>
+              <td class="prioridade-nao"></td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Mato-Grosso-do-Sul-PSB/" target="_blank">https://quadrifydata.github.io/Mato-Grosso-do-Sul-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">PI</td>
+              <td data-sort="0.0">0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>149816</td>
+              <td data-sort="2086673.68">R$ 2.086.674</td>
+              <td class="sinal">🔴</td>
+              <td class="prioridade-sim">Sim</td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Piaui-PSB/" target="_blank">https://quadrifydata.github.io/Piaui-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">RR</td>
+              <td data-sort="0.0">0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>24644</td>
+              <td data-sort="388471.72000000003">R$ 388.472</td>
+              <td class="sinal">🔴</td>
+              <td class="prioridade-nao"></td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Roraima-PSB/" target="_blank">https://quadrifydata.github.io/Roraima-PSB/</a>
+              </td>
+            </tr>
+    
+
+            <tr>
+              <td class="UF">SE</td>
+              <td data-sort="0.0">0</td>
+              <td>0</td>
+              <td>17263</td>
+              <td>82704</td>
+              <td data-sort="1587828.32">R$ 1.587.828</td>
+              <td class="sinal">🔴</td>
+              <td class="prioridade-sim">Sim</td>
+              <td class="link-cell">
+                <a href="https://quadrifydata.github.io/Sergipe-PSB/" target="_blank">https://quadrifydata.github.io/Sergipe-PSB/</a>
+              </td>
+            </tr>
+    
+          </tbody>
+        </table>
+      </div>
+
+      <div class="legend">
+        <span class="legend-item">
+          <span class="dot dot-green"></span>
+          Verde · Campo favorável
+        </span>
+        <span class="legend-item">
+          <span class="dot dot-yellow"></span>
+          Amarelo · Competitivo / atenção
+        </span>
+        <span class="legend-item">
+          <span class="dot dot-red"></span>
+          Vermelho · Baixa tração atual
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let sortDirections = {};
+
+    function sortTable(colIndex) {
+      const table = document.getElementById("tabela-estados");
+      const tbody = table.tBodies[0];
+      const rowsArray = Array.from(tbody.rows);
+
+      const currentDirection = sortDirections[colIndex] || "desc";
+      const newDirection = currentDirection === "asc" ? "desc" : "asc";
+      sortDirections[colIndex] = newDirection;
+
+      const getCellValue = (row, index) => {
+        const cell = row.cells[index];
+        if (!cell) return "";
+        const dataSort = cell.getAttribute("data-sort");
+        if (dataSort !== null) {
+          const num = parseFloat(dataSort);
+          if (!isNaN(num)) return num;
+        }
+        let text = cell.textContent.trim();
+        const numeric = parseFloat(text.replace(/\./g, "").replace(",", "."));
+        if (!isNaN(numeric)) return numeric;
+        return text.toLowerCase();
+      };
+
+      rowsArray.sort((a, b) => {
+        const valA = getCellValue(a, colIndex);
+        const valB = getCellValue(b, colIndex);
+
+        if (typeof valA === "number" && typeof valB === "number") {
+          return newDirection === "asc" ? valA - valB : valB - valA;
+        }
+
+        if (valA < valB) return newDirection === "asc" ? -1 : 1;
+        if (valA > valB) return newDirection === "asc" ? 1 : -1;
+        return 0;
+      });
+
+      rowsArray.forEach(row => tbody.appendChild(row));
+    }
+  </script>
+</body>
+</html>
